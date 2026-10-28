@@ -51,6 +51,8 @@ the container.
 | `NZBGET_PORT` | `6789` | nzbget / vpn | |
 | `SEERR_PORT` | `5055` | seerr | never inside the VPN ([Service: Seerr](https://github.com/Wranglarrr/Wranglarr/wiki/Service-Seerr)) |
 | `WRANGLARR_PORT` | `8787` | wranglarr | |
+| `WRANGLARR_URL_BASE` | empty | wranglarr | browser path prefix, e.g. `/wranglarr`. The proxy must pass it through unchanged. Bare endpoints remain available for internal callers; cookies stay `Path=/`. Must not shadow a built-in route such as `/api` |
+| `HOST_IP` | found by setup or `init.sh` | wranglarr | this machine's IP address on your network (not a domain name): where the dashboard's Direct IP apps open when you came through the reverse proxy, and where the proxy config reaches the published ports. The wizard fills it in when you open it by IP, `init.sh` when it's blank. Change it only if this `.env` goes to another machine |
 | `FORWARDED_ALLOW_IPS` | `127.0.0.1` | wranglarr | comma-separated exact proxy IPs trusted for `X-Forwarded-For`, `X-Forwarded-Host`, `X-Forwarded-Proto`; empty trusts none. Use the immediate peer as seen inside wranglarr. `*` trusts every known peer and requires proxy-only port access. See [Login](https://github.com/Wranglarrr/Wranglarr/wiki/Login#passkeys) |
 | `RADARR_IMAGE` … `NZBGET_IMAGE` | linuxserver images (hotio in `compose.vpn-per-app.yaml`) | each app | image override, one per app: `RADARR_IMAGE`, `SONARR_IMAGE`, `LIDARR_IMAGE`, `PROWLARR_IMAGE`, `BAZARR_IMAGE`, `QBITTORRENT_IMAGE`, `SABNZBD_IMAGE`, `NZBGET_IMAGE` |
 | `SEERR_IMAGE` | `ghcr.io/seerr-team/seerr:latest` | seerr | |
@@ -76,7 +78,7 @@ Set by the setup wizard (`wranglarr-setup --auth` to change them) and applied by
 | `APPS_LOGIN_USER`, `APPS_LOGIN_PASSWORD` | `admin`, empty | init (`wranglarr-apps-auth`) | `apps`: the login. The wizard makes `QBITTORRENT_*` and `NZBGET_*` the same |
 | `APPS_AUTH_REQUIRED` | `enabled` | init | `apps`: the arrs ask `enabled` (everywhere) or `disabledForLocalAddresses` |
 | `AUTH_COOKIE_DOMAIN` | empty | wranglarr | `tunnel`: the sign-in cookie's domain, e.g. `example.com`, so it reaches `radarr.example.com` … |
-| `AUTH_LOGIN_URL` | empty | wranglarr | `tunnel`: wranglarr's name on your reverse proxy for the gate's login redirect, e.g. `https://wranglarr.example.com` (not this machine's IP), used for apps opened under `AUTH_COOKIE_DOMAIN`; otherwise, and when empty, the app's address on `WRANGLARR_PORT` |
+| `AUTH_LOGIN_URL` | empty | wranglarr | `tunnel`: wranglarr's name on your reverse proxy for the gate's login redirect, e.g. `https://wranglarr.example.com` or `https://myhouse.com/wranglarr` (including `WRANGLARR_URL_BASE`, not this machine's IP), used for apps opened under `AUTH_COOKIE_DOMAIN`; otherwise, and when empty, the app's address on `WRANGLARR_PORT` |
 | `GATE_IMAGE` | `docker.io/nginxinc/nginx-unprivileged:1.27-alpine` | wranglarr-gate | `tunnel`: the gate's image |
 
 ## VPN, shared tunnel (`compose.vpn.yaml`) → [VPN: Shared Tunnel](https://github.com/Wranglarrr/Wranglarr/wiki/VPN-Shared-Tunnel)
@@ -96,6 +98,7 @@ Set by the setup wizard (`wranglarr-setup --auth` to change them) and applied by
 | `VPN_USER` / `VPN_PASSWORD` | | `OPENVPN_USER` / `OPENVPN_PASSWORD` | provider account; OpenVPN always, PIA/ProtonVPN WireGuard port forwarding too |
 | `VPN_PORT_FORWARDING` | `off` | same | ask the provider for an inbound port (PIA, ProtonVPN, Perfect Privacy, PrivateVPN) |
 | `VPN_PORT_FORWARDING_PROVIDER` | | same | only when using `custom` with one of those providers' configs |
+| `VPN_PORT_FORWARD_ONLY` | | `PORT_FORWARD_ONLY` | `on`: only servers that can forward a port (PIA, ProtonVPN's P2P servers) |
 | `OPENVPN_PROTOCOL` | `udp` | same | `udp` / `tcp` |
 | `OPENVPN_CUSTOM_CONFIG` | | same | `/gluetun/custom.conf` for your own `.ovpn` at `appdata/vpn/custom.conf` |
 | `OPENVPN_CIPHERS` | | same | override if the provider needs it |
@@ -136,7 +139,7 @@ so you know they exist.
 | postgres | `ARR_APPS` | `${COMPOSE_PROFILES}` |
 | bazarr | `POSTGRES_ENABLED`, `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DATABASE`, `POSTGRES_USERNAME`, `POSTGRES_PASSWORD`, `PGSSLCERT` | `true`, `postgres`, `5432`, `bazarr`, `${POSTGRES_USER}`, `${POSTGRES_PASSWORD}`, `/tmp/postgresql.crt` |
 | qbittorrent | `WEBUI_PORT`, `TORRENTING_PORT` | `8090`, `6881` |
-| wranglarr | `WRANGLARR_ENABLED_APPS`, `WRANGLARR_CONFIG`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `GLUETUN_API_KEY`, `QBITTORRENT_USER`, `QBITTORRENT_PASSWORD`, `NZBGET_USER`, `NZBGET_PASS`, `APPS_AUTH`, `APPS_LOGIN_USER`, `APPS_AUTH_REQUIRED`, `AUTH_COOKIE_DOMAIN`, `AUTH_LOGIN_URL`, `WRANGLARR_PORT` | `${COMPOSE_PROFILES}` (+`,vpn` with the VPN override), `/config/wranglarr.toml`, … |
+| wranglarr | `WRANGLARR_ENABLED_APPS`, `WRANGLARR_CONFIG`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `GLUETUN_API_KEY`, `QBITTORRENT_USER`, `QBITTORRENT_PASSWORD`, `NZBGET_USER`, `NZBGET_PASS`, `APPS_AUTH`, `APPS_LOGIN_USER`, `APPS_AUTH_REQUIRED`, `AUTH_COOKIE_DOMAIN`, `AUTH_LOGIN_URL`, `WRANGLARR_PORT`, `WRANGLARR_URL_BASE`, `HOST_IP` | `${COMPOSE_PROFILES}` (+`,vpn` with the VPN override), `/config/wranglarr.toml`, … |
 | vpn | `HTTP_CONTROL_SERVER_AUTH_DEFAULT_ROLE` | `{"auth":"apikey","apikey":"${GLUETUN_API_KEY}"}` |
 | patch-config | `ARR_APPS`, `DL_APPS` | the enabled config.xml apps and download clients, set by `init.sh` |
 | patch-config | `APPS_AUTH`, `QBITTORRENT_USER`, `QBITTORRENT_PASSWORD` | from `.env`: qBittorrent's login (and, for `tunnel`, the whitelist that lets the gate in) |

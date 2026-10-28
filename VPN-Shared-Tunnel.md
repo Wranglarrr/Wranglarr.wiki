@@ -24,9 +24,12 @@ through Prowlarr:
 - **No indexers of their own.** An indexer added in an arr by hand, or from
   wranglarr's [Indexers](https://github.com/Wranglarrr/Wranglarr/wiki/Indexers) page, is queried by the arr itself,
   outside the tunnel. Add it in Prowlarr instead.
-- **Redirect off** for each indexer in Prowlarr. With Redirect on, Prowlarr
-  hands the arr the indexer's own download link, and the arr fetches the
-  `.torrent` or `.nzb` from there, outside the tunnel.
+- **Redirect off** for each torrent indexer in Prowlarr. With Redirect on,
+  Prowlarr hands the arr the indexer's own download link, and the arr fetches
+  the `.torrent` from there, outside the tunnel. Usenet indexers are the
+  exception: Prowlarr always redirects their grabs and won't save Redirect off
+  for them, so the arrs fetch each `.nzb` from your own address. The download
+  itself still goes through the tunnel, from SABnzbd or NZBGet.
 
 wranglarr checks both on every dashboard refresh. Anything that goes around the
 tunnel shows up as a health warning on that app's card, starting with "VPN:".
@@ -95,9 +98,15 @@ https://github.com/qdm12/gluetun-wiki/tree/main/setup/providers
 
 `VPN_PORT_FORWARDING=on` asks the provider for an inbound port (PIA, ProtonVPN,
 Perfect Privacy, PrivateVPN; PIA/Proton also need `VPN_USER`/`VPN_PASSWORD`).
-The port is shown in wranglarr's header. To push it into qBittorrent
-automatically, uncomment `VPN_PORT_FORWARDING_UP_COMMAND` in
-`compose.vpn.yaml` (see [Service: qBittorrent](https://github.com/Wranglarrr/Wranglarr/wiki/Service-qBittorrent)).
+The port is shown in wranglarr's header. With PIA or ProtonVPN, set
+`VPN_PORT_FORWARD_ONLY=on` too, so gluetun picks a server that can forward one
+(on ProtonVPN, the P2P servers). gluetun pushes the port into qBittorrent and
+binds it to the tunnel's interface each time it changes; tick "Bypass
+authentication for clients on localhost" in qBittorrent's Web UI options so it
+can. qBittorrent's image resets its port each time it restarts on its own (an
+update, `init.sh --auth`, a crash), which gluetun doesn't notice, so wranglarr
+also checks every minute and sets the forwarded port again when qBittorrent
+listens on another (see [Service: qBittorrent](https://github.com/Wranglarrr/Wranglarr/wiki/Service-qBittorrent)).
 
 ## Control server
 
