@@ -1,0 +1,1 @@
+This wiki is built from [wiki/](https://github.com/Wranglarrr/Wranglarr/tree/main/wiki) in the repo, and edits made here are replaced on the next build: change the page there instead. Also at <https://wranglarrr.github.io/Wranglarr/>.
