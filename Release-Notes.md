@@ -22,6 +22,31 @@ How to write an entry:
   do, not how the code changed.
 -->
 
+## 1.1.2 — not released yet
+
+### New
+
+- **qBittorrent's apps can work through AuthTunnel, if you turn it on.** With
+  `AUTH_QBITTORRENT_LOGIN=on` and `./scripts/init.sh --auth`, nzb360,
+  qBitController and the like sign in with qBittorrent's own login, which
+  wranglarr checks for the gate. It's off by default: that login skips
+  wranglarr's two-factor. It needs a strong qBittorrent password, and it can't
+  change qBittorrent's settings or search plugins
+  ([App Logins](https://github.com/Wranglarrr/Wranglarr/wiki/App-Logins#qbittorrents-apps-auth_qbittorrent_login)).
+
+### Changed
+
+- **Passkeys run on a newer library** (webauthn-rs 0.6). The passkeys you
+  already added keep working, with nothing to do. wranglarr no longer
+  includes OpenSSL, so an OpenSSL security fix no longer needs a new
+  wranglarr image.
+
+### Fixed
+
+- **A backup manifest keeps a long decimal number exactly as it was.** A
+  number like that, written by another version, changed slightly each time
+  wranglarr read the manifest and wrote it back.
+
 ## 1.1.1 — 2026-10-30
 
 ### Before you update
