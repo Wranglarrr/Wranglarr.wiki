@@ -37,6 +37,7 @@
 - [qBittorrent](https://github.com/Wranglarrr/Wranglarr/wiki/Service-qBittorrent)
 - [SABnzbd](https://github.com/Wranglarrr/Wranglarr/wiki/Service-SABnzbd)
 - [NZBGet](https://github.com/Wranglarrr/Wranglarr/wiki/Service-NZBGet)
+- [Weaver](https://github.com/Wranglarrr/Wranglarr/wiki/Service-Weaver)
 - [Seerr](https://github.com/Wranglarrr/Wranglarr/wiki/Service-Seerr)
 
 **Networking**

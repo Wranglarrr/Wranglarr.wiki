@@ -23,6 +23,7 @@ app that backs up, versions and restores every app in it.
 | [Service: qBittorrent](https://github.com/Wranglarrr/Wranglarr/wiki/Service-qBittorrent) | torrent client |
 | [Service: SABnzbd](https://github.com/Wranglarrr/Wranglarr/wiki/Service-SABnzbd) | usenet client |
 | [Service: NZBGet](https://github.com/Wranglarrr/Wranglarr/wiki/Service-NZBGet) | usenet client |
+| [Service: Weaver](https://github.com/Wranglarrr/Wranglarr/wiki/Service-Weaver) | usenet client (NZBGet API) |
 | [Service: Seerr](https://github.com/Wranglarrr/Wranglarr/wiki/Service-Seerr) | requests (opt-in): your Plex / Jellyfin / Emby users ask, Radarr and Sonarr get it |
 | [Service: wranglarr](https://github.com/Wranglarrr/Wranglarr/wiki/Service-wranglarr) | the backup/restore app: environment, `wranglarr.toml`, HTTP API |
 | [VPN: Shared Tunnel](https://github.com/Wranglarrr/Wranglarr/wiki/VPN-Shared-Tunnel) | one gluetun WireGuard/OpenVPN tunnel: every app, download clients and Prowlarr, or download clients only |
