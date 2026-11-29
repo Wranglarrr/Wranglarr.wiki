@@ -74,9 +74,15 @@ than removed.
 For an external Prowlarr, a sync creates or updates an application per
 picked arr, using the arr's `url` from `wranglarr.toml` (for example
 `http://radarr:7878`), so that Prowlarr must be able to reach the arrs at that
-address. Prowlarr tests the application before saving. Un-picking an arr
-removes its application. Deleting the source leaves the applications in that
+address. Prowlarr tests the application before saving. An application you
+set up there yourself is never changed or removed: if it already has the
+name wranglarr would use, the sync reports it as a failure and leaves it
+alone; rename or delete it in that Prowlarr to manage the arr here.
+Un-picking an arr removes the application wranglarr created for it. Deleting the source leaves the applications in that
 Prowlarr; the run log says so, and you remove them there.
+
+A source saved for an arr that has since left the stack goes into no arr
+(not every arr), and each sync's log names it until you edit the source.
 
 At startup, if any sources exist, a background thread waits (up to 10
 minutes) for the arrs to answer and runs a sync if some arr lacks indexers it
@@ -97,7 +103,8 @@ POST   /api/indexers/sync                            -> {"run": id}
 
 `SourceIn`: `{"id": "", "type": "torznab"|"newznab"|"jackett"|"nzbhydra"|"prowlarr", "name": "…", "url": "…", "api_key": "", "apply_to": [], "enabled": true, "priority": 25, "min_seeders": 1, "torrents": false}`.
 An empty `id` adds a source, an existing one edits it; `apply_to` is a list
-of arr app names, `[]` for every arr. A validation error is a 400. If
+of arr app names, `[]` for every arr. A name that isn't an arr in this stack
+is refused, since dropping it could leave `[]`. A validation error is a 400. If
 another system run is in progress, save and delete still apply and return
 `"run": null`; the sync starts by itself once that run ends. `POST
 /api/indexers/sync` returns 409.
